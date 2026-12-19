@@ -1,0 +1,4 @@
+rust
+oil_leak
+switch_misplace
+meter_anomaly

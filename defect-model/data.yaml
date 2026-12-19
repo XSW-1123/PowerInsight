@@ -1,0 +1,12 @@
+# 半合成配电设备缺陷数据集（scripts/make_dataset.py 生成）
+# 类别顺序与 scripts/make_dataset.py::CLASSES 一致
+path: dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: rust
+  1: oil_leak
+  2: switch_misplace
+  3: meter_anomaly
