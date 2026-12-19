@@ -1,0 +1,50 @@
+{
+  "gatewayId": "PD01-GW-001",
+  "apiBase": "http://127.0.0.1:8080/api",
+  "serviceToken": "CHANGE_ME_SERVICE_TOKEN",
+  "roomCode": "PD-01",
+  "modbus": {
+    "host": "192.168.10.20",
+    "port": 502,
+    "timeoutSeconds": 2,
+    "points": [
+      {
+        "deviceId": 1,
+        "metric": "ACTIVE_POWER",
+        "unit": "kW",
+        "unitId": 1,
+        "function": 3,
+        "address": 100,
+        "dataType": "float32",
+        "wordOrder": "big",
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      {
+        "deviceId": 1,
+        "metric": "ENERGY",
+        "unit": "kWh",
+        "unitId": 1,
+        "function": 3,
+        "address": 120,
+        "dataType": "float32",
+        "wordOrder": "big",
+        "scale": 1.0,
+        "offset": 0.0
+      }
+    ]
+  },
+  "dlt645": [
+    {
+      "deviceId": 1,
+      "metric": "ENERGY",
+      "unit": "kWh",
+      "address": "000000000001",
+      "port": "COM3",
+      "baudrate": 2400,
+      "dataId": "00010000",
+      "decimalDigits": 2
+    }
+  ],
+  "pollIntervalSeconds": 60
+}
