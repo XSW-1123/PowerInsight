@@ -1,0 +1,21 @@
+﻿.................................................................        [100%]
+============================== warnings summary ===============================
+..\..\..\XSW software\Anaconda\Anaconda\Lib\site-packages\jieba\_compat.py:18
+  D:\XSW software\Anaconda\Anaconda\Lib\site-packages\jieba\_compat.py:18: DeprecationWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html
+    import pkg_resources
+
+..\..\..\XSW software\Anaconda\Anaconda\Lib\site-packages\pkg_resources\__init__.py:3144
+  D:\XSW software\Anaconda\Anaconda\Lib\site-packages\pkg_resources\__init__.py:3144: DeprecationWarning: Deprecated call to `pkg_resources.declare_namespace('sphinxcontrib')`.
+  Implementing implicit namespace packages (as specified in PEP 420) is preferred to `pkg_resources.declare_namespace`. See https://setuptools.pypa.io/en/latest/references/keywords.html#keyword-namespace-packages
+    declare_namespace(pkg)
+
+tests/test_llm_client.py::test_stream_chat_emits_trace_then_final
+  D:\XSW software\Anaconda\Anaconda\Lib\site-packages\starlette\formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_llm_client.py::test_stream_chat_emits_trace_then_final
+  D:\XSW software\Anaconda\Anaconda\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+65 passed, 4 warnings in 5.29s

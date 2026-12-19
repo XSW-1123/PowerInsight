@@ -1,0 +1,25 @@
+# =============================================================
+# Python AI 微服务依赖（Agent 编排 + RAG + OCR/缺陷识别工具）
+# 说明：刻意保持轻量，无需 GPU / 无需 torch，保证 3 周内可跑通。
+#      缺陷检测与 OCR 通过「华为云 API 调用」或「本地轻量推理」两种模式工作。
+# =============================================================
+
+# Web 框架
+fastapi==0.115.0
+# 说明：Windows 下不要用 uvicorn[standard]（其依赖 uvloop 不支持 Windows）
+uvicorn==0.30.6
+
+# 配置与校验
+pydantic==2.9.2
+python-dotenv==1.0.1
+
+# HTTP 客户端（调用大模型 / 华为云 OCR / Java 业务后端）
+httpx==0.27.2
+
+# 中文分词（用于轻量 RAG 关键词检索，避免引入 torch）
+jieba==0.42.1
+
+# 测试
+pytest==8.3.3
+# 标准 MCP 服务端（Model Context Protocol 官方 SDK，Streamable HTTP）
+mcp>=1.12,<2
