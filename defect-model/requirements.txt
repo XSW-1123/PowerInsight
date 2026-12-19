@@ -1,0 +1,16 @@
+# =============================================================
+# 缺陷检测推理服务依赖（独立于 ai-service，按需安装）
+# 训练机需 GPU + CUDA 版 torch；仅推理可用 CPU。
+# =============================================================
+
+# Web 框架
+fastapi==0.115.0
+uvicorn==0.30.6
+python-multipart==0.0.9
+
+# 图像与模型
+numpy==2.2.5
+opencv-python-headless==4.10.0.84
+httpx==0.27.2
+# 训练/推理框架（含 torch；国内安装建议：-i https://pypi.tuna.tsinghua.edu.cn/simple）
+ultralytics>=8.3,<9

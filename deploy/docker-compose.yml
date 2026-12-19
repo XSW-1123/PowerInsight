@@ -1,0 +1,139 @@
+# =============================================================
+# 一键启动整套系统（本地 / 华为云 ECS 均可）
+#   docker compose -f deploy/docker-compose.yml up -d --build
+# 服务：
+#   mysql        : 业务数据库（自动导入 sql/schema.sql）
+#   backend      : Java 业务后端 (8080)
+#   defect-model : 自研 YOLOv8 缺陷检测推理服务 (8501)
+#   ai-service   : Python AI 微服务 (8000)
+#   web          : 前端 Nginx (80)
+# 说明：defect-model 镜像含训练好的 weights/best.pt；如需重新训练，
+#   在宿主机执行 defect-model/scripts/train.py（需 GPU 环境更佳）。
+# =============================================================
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pi-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: power_insight
+      TZ: Asia/Shanghai
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../sql/migration_20261031_governance_energy.sql:/docker-entrypoint-initdb.d/02-governance-energy.sql:ro
+      - ../sql/migration_20261031_audit_chain.sql:/docker-entrypoint-initdb.d/03-audit-chain.sql:ro
+      - ../sql/migration_20261031_account_security.sql:/docker-entrypoint-initdb.d/04-account-security.sql:ro
+      - ../sql/migration_20261031_notify_handover.sql:/docker-entrypoint-initdb.d/05-notify-handover.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: pi-backend
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: power_insight
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      AI_SERVICE_URL: http://ai-service:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-pi-service-demo-token}
+      # 生产必须改为固定随机值，否则重启后旧照片链接失效
+      PHOTO_SIGNING_SECRET: ${PHOTO_SIGNING_SECRET:-powerinsight-demo-photo-secret-change-me-32}
+      # 请求仅经前端 Nginx 进入；后端只信任代理网段传来的 XFF
+      TRUST_FORWARDED_HEADER: ${TRUST_FORWARDED_HEADER:-true}
+      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-365}
+      AUDIT_ANCHOR_DIR: /app/audit-anchors
+      AUDIT_ANCHOR_WEBHOOK: ${AUDIT_ANCHOR_WEBHOOK:-}
+      # 华为云 OBS 照片存储（可选）
+      OBS_ENABLED: ${OBS_ENABLED:-false}
+      OBS_ENDPOINT: ${OBS_ENDPOINT:-obs.cn-north-4.myhuaweicloud.com}
+      OBS_BUCKET: ${OBS_BUCKET:-}
+      OBS_AK: ${OBS_AK:-}
+      OBS_SK: ${OBS_SK:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - upload-data:/app/uploads
+      - audit-anchor-data:/app/audit-anchors
+    restart: on-failure
+
+  defect-model:
+    build:
+      context: ../defect-model
+      dockerfile: Dockerfile
+    container_name: pi-defect
+    environment:
+      SELF_BASE_URL: http://defect-model:8501
+      JAVA_API_BASE: http://backend:8080/api
+    ports:
+      - "8501:8501"
+    restart: on-failure
+
+  ai-service:
+    build:
+      context: ../ai-service
+      dockerfile: Dockerfile
+    container_name: pi-ai
+    environment:
+      JAVA_API_BASE: http://backend:8080/api
+      AI_SERVICE_PORT: 8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-pi-service-demo-token}
+      # MCP 读写分离：生产必须替换为两个独立高强度随机令牌
+      MCP_READ_TOKEN: ${MCP_READ_TOKEN:-pi-mcp-read-demo}
+      MCP_WRITE_TOKEN: ${MCP_WRITE_TOKEN:-pi-mcp-write-demo}
+      # 配置大模型后即为 AI 原生模式；留空则规则降级（Demo 仍可跑）
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4}
+      LLM_VISION_MODEL: ${LLM_VISION_MODEL:-}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-}
+      EMBED_API_KEY: ${EMBED_API_KEY:-}
+      EMBED_MODEL: ${EMBED_MODEL:-embedding-3}
+      HUAWEI_OCR_ENABLED: ${HUAWEI_OCR_ENABLED:-false}
+      HUAWEI_OCR_ENDPOINT: ${HUAWEI_OCR_ENDPOINT:-}
+      HUAWEI_OCR_AK: ${HUAWEI_OCR_AK:-}
+      HUAWEI_OCR_SK: ${HUAWEI_OCR_SK:-}
+      HUAWEI_OCR_PROJECT_ID: ${HUAWEI_OCR_PROJECT_ID:-}
+      # 容器网络内直连 defect-model 服务
+      DEFECT_MODEL_ENABLED: ${DEFECT_MODEL_ENABLED:-true}
+      DEFECT_MODEL_URL: http://defect-model:8501/predict
+      # 生产禁止演示图集/健康度线索自动写真实缺陷
+      DEMO_AUTO_DEFECTS: ${DEMO_AUTO_DEFECTS:-false}
+      # 定时自主巡检（无人值守）
+      AUTONOMOUS_PATROL_ENABLED: ${AUTONOMOUS_PATROL_ENABLED:-false}
+      AUTONOMOUS_PATROL_INTERVAL_H: ${AUTONOMOUS_PATROL_INTERVAL_H:-12}
+    depends_on:
+      - backend
+      - defect-model
+    ports:
+      - "8000:8000"
+    restart: on-failure
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: pi-web
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    restart: on-failure
+
+volumes:
+  mysql-data:
+  upload-data:
+  audit-anchor-data:

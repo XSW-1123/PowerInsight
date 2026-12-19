@@ -1,0 +1,31 @@
+{
+  "classes": [
+    "rust",
+    "oil_leak",
+    "switch_misplace",
+    "meter_anomaly"
+  ],
+  "classToEnum": {
+    "rust": "RUST",
+    "oil_leak": "OIL_LEAK",
+    "switch_misplace": "SWITCH_MISPLACE",
+    "meter_anomaly": "READING_ANOMALY"
+  },
+  "seed": 42,
+  "splits": {
+    "train": 520,
+    "val": 70,
+    "test": 70
+  },
+  "counts": {
+    "rust": 145,
+    "oil_leak": 132,
+    "switch_misplace": 106,
+    "meter_anomaly": 114,
+    "normal": 163
+  },
+  "imageSize": [
+    800,
+    600
+  ]
+}

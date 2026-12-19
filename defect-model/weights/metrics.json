@@ -1,0 +1,10 @@
+{
+  "device": "cuda",
+  "epochs": 40,
+  "imgsz": 640,
+  "pretrained": "yolov8n(COCO)",
+  "mAP50": 0.995,
+  "mAP50_95": 0.8089,
+  "precision": 0.9944,
+  "recall": 1.0
+}
