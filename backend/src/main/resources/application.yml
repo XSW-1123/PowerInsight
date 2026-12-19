@@ -1,0 +1,71 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: power-insight-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:power_insight}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+  jackson:
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 调用 Python AI 微服务（Agent 编排 + RAG + 工具）
+ai:
+  service:
+    base-url: ${AI_SERVICE_URL:http://localhost:8000}
+
+# 统一 Token 鉴权：AI 微服务以 X-Service-Token 访问业务接口（与 ai-service/.env 一致）
+security:
+  service-token: ${SERVICE_TOKEN:pi-service-demo-token}
+  # 仅本机演示允许 DEMO 资质；生产必须设为 false 并录入 VERIFIED 真实核验记录
+  demo-qualifications-enabled: ${DEMO_QUALIFICATIONS_ENABLED:true}
+  # 照片签名密钥：生产必须固定为至少32位随机值，否则重启后旧链接失效
+  photo-signing-secret: ${PHOTO_SIGNING_SECRET:}
+  # 仅在确认请求经过可信反向代理（Nginx/ELB）时开启
+  trust-forwarded-header: ${TRUST_FORWARDED_HEADER:false}
+  # 只接受来自这些代理网段的 X-Forwarded-For；直接访问 8080 时伪造头无效
+  trusted-proxy-cidrs: ${TRUSTED_PROXY_CIDRS:127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+
+# 巡检照片上传目录（相对运行目录）
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  photo-url-ttl-minutes: ${PHOTO_URL_TTL_MINUTES:30}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+# 华为云 OBS 对象存储（巡检照片可选上传通道；配齐 AK/SK 后置 true 启用）
+obs:
+  enabled: ${OBS_ENABLED:false}
+  endpoint: ${OBS_ENDPOINT:obs.cn-north-4.myhuaweicloud.com}
+  bucket: ${OBS_BUCKET:}
+  ak: ${OBS_AK:}
+  sk: ${OBS_SK:}
+
+logging:
+  level:
+    com.njit.powerinsight: debug
+
+# 审计日志保留：不得低于180天；365天覆盖一个完整年度追溯周期
+audit:
+  retention-days: ${AUDIT_RETENTION_DAYS:365}
+  # 独立卷/WORM 目录；Docker 中需单独挂卷，不能与业务库同盘
+  anchor-dir: ${AUDIT_ANCHOR_DIR:./audit-anchors}
+  # 可选：SIEM/日志平台 Webhook，接收每日链尾哈希
+  anchor-webhook: ${AUDIT_ANCHOR_WEBHOOK:}
