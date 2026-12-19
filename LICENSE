@@ -1,0 +1,16 @@
+Copyright (c) 2026 南京工程学院「智巡电务」参赛团队
+
+本项目（含源码、文档、模型与数据集）为团队独立原创成果，仅用于：
+
+1. 2026 华为开发者大赛·码道（CodeArts）代码智能体 Agent 创新赛（校赛/省赛/国赛）参赛；
+2. 教学与学习交流用途。
+
+未经作者书面许可，不得将本项目整体或实质性部分用于商业用途、对外销售，
+或作为其他比赛的参赛作品提交。
+
+项目中使用的第三方开源组件（Spring Boot、MyBatis-Plus、FastAPI、Vue、
+Element Plus、ECharts、jieba、Ultralytics YOLOv8 等）均遵循其各自的开源协议，
+详见 docs/05-关键决策与最佳实践.md 的「第三方组件与来源标注」章节。
+
+除第三方组件外，本项目代码与文档的著作权归团队所有。
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

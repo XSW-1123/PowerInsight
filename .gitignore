@@ -1,0 +1,85 @@
+# =============================================================
+# 「智巡电务」Git 忽略规则（参赛仓库）
+# 目标：只提交「源码 + 文档 + 可复现所需资源」，
+#       绝不提交依赖、构建产物、本地运行数据、密钥与私钥。
+# =============================================================
+
+# ---------- 依赖与构建产物 ----------
+node_modules/
+dist/
+target/
+build/
+out/
+
+# ---------- 本地运行数据 / 数据库（含私钥，严禁提交）----------
+.local/
+data/mysql-data*/
+*.pid
+logs/
+uploads/
+
+# ---------- 密钥与环境变量（只保留 *.env.example）----------
+.env
+*.env
+!**/.env.example
+!**/*.env.example
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+data/vectorstore/
+
+# ---------- 模型训练输出（推理权重保留在 weights/）----------
+defect-model/runs/
+defect-model/evidence/
+
+# ---------- 开发辅助工具（Playwright 截图，非参赛源码）----------
+tools/shots/node_modules/
+tools/shots/out/
+tools/shots/*.png
+tools/shots/probe-out.txt
+tools/shots/probe.json
+
+# ---------- 临时 / 测试输出 ----------
+ci-out.txt
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---------- IDE / 工具 ----------
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.opencode/
+
+# ---------- 日志 ----------
+*.log
+
+# Agent 运行态数据（不要进公开仓库）
+ai-service/data/*.db
+backend/audit-anchors/
+
+# 本地工作台与中间稿
+.workbuddy/
+projects/
+output/
+
+# 提交打包副本（只保留根目录源码）
+智巡电务-PowerInsight-v1.6.0-*/
+
+# 可自动下载的预训练基线
+defect-model/weights/yolov8n.pt

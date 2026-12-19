@@ -1,0 +1,109 @@
+# =============================================================
+# CodeArts 流水线配置模板（可导入/对照配置）
+# 用途：演示「代码提交 → 代码检查 → 单元测试 → 构建 → 制品归档 → 部署」
+#      的完整自动化链路，作为「工程化最佳实践」的支撑材料。
+#
+# 使用方式（二选一）：
+#  1) 在 CodeArts 流水线控制台按「代码化流水线」导入本文件；
+#  2) 作为 YAML 参考，手动在控制台配置各阶段。
+# 说明：CodeArts 流水线的具体步骤 ID 会随版本调整，请以控制台为准。
+# =============================================================
+
+version: 1.0
+name: power-insight-cicd
+
+triggers:
+  # 推送到 develop / feature 分支自动触发
+  branches:
+    include: [develop, 'feature/*', 'bugfix/*']
+  events: [push, merge_request]
+
+variables:
+  JAVA_VERSION: '8'
+  MAVEN_OPTS: '-Dfile.encoding=UTF-8'
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '20'
+
+stages:
+  # ---------- 1. 代码检查（质量门禁：严重问题阻断） ----------
+  - stage: code_check
+    jobs:
+      check_backend:
+        steps:
+          - uses: codecheck
+            with:
+              language: JAVA
+              rule_set: full
+              blocking: true          # 存在严重/高危问题则阻断
+      check_frontend:
+        steps:
+          - uses: codecheck
+            with:
+              language: TYPESCRIPT
+              blocking: false
+
+  # ---------- 2. 单元测试（覆盖率门禁：核心模块 ≥60%） ----------
+  - stage: unit_test
+    jobs:
+      test_backend:
+        steps:
+          - uses: maven
+            with:
+              command: clean test jacoco:report
+          - uses: quality_gate
+            with:
+              metric: coverage
+              threshold: 60
+              scope: service
+      test_ai:
+        steps:
+          - uses: python
+            with:
+              command: pip install -r requirements.txt && pytest
+            workdir: ai-service
+
+  # ---------- 3. 构建 ----------
+  - stage: build
+    jobs:
+      build_backend:
+        steps:
+          - uses: maven
+            with:
+              command: clean package -DskipTests
+            workdir: backend
+      build_frontend:
+        steps:
+          - uses: node
+            with:
+              command: npm install && npm run build
+            workdir: frontend
+
+  # ---------- 4. 制品归档（版本号：主.次.修订） ----------
+  - stage: archive
+    jobs:
+      upload_artifact:
+        steps:
+          - uses: upload_artifact
+            with:
+              name: power-insight-app
+              version: 1.0.$BUILD_NUMBER
+              path:
+                - backend/target/power-insight-backend.jar
+                - frontend/dist
+                - ai-service
+
+  # ---------- 5. 部署到华为云 ECS ----------
+  - stage: deploy
+    jobs:
+      deploy_test_env:
+        steps:
+          - uses: shell
+            with:
+              script: bash deploy/ecs-deploy.sh test
+      # 生产环境可配置人工审批
+      deploy_prod_env:
+        needs: [deploy_test_env]
+        steps:
+          - uses: shell
+            with:
+              script: bash deploy/ecs-deploy.sh prod
